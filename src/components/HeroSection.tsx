@@ -35,7 +35,7 @@ const HeroSection = () => {
         </p>
         
         <Button 
-          onClick={handleGitHubLogin}
+          onClick={() => window.location.href = '/dashboard'}
           className="btn-hero text-lg group"
           size="lg"
         >

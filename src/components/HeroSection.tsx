@@ -1,0 +1,55 @@
+import { Button } from "@/components/ui/button";
+import { Github } from "lucide-react";
+import heroBackground from "@/assets/hero-background.jpg";
+
+const HeroSection = () => {
+  const handleGitHubLogin = () => {
+    // In a real implementation, this would redirect to GitHub OAuth
+    console.log("Redirecting to GitHub OAuth...");
+    alert("GitHub OAuth integration would be implemented here with backend support");
+  };
+
+  return (
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      {/* Background Image with Overlay */}
+      <div 
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${heroBackground})` }}
+      />
+      <div className="absolute inset-0 bg-background/80" />
+      
+      {/* Spotlight Effect */}
+      <div className="absolute inset-0 spotlight-bg opacity-60" />
+      
+      {/* Content */}
+      <div className="relative z-10 text-center max-w-4xl mx-auto px-6">
+        <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+          <span className="gradient-text">Real-Time AI Security</span>
+          <br />
+          <span className="text-foreground">for Your CI/CD Pipelines</span>
+        </h1>
+        
+        <p className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-3xl mx-auto leading-relaxed">
+          Detect threats in your DevOps workflows before they cause damage — 
+          <span className="text-primary font-semibold"> fast, accurate, and adaptive.</span>
+        </p>
+        
+        <Button 
+          onClick={handleGitHubLogin}
+          className="btn-hero text-lg group"
+          size="lg"
+        >
+          <Github className="mr-3 h-6 w-6 group-hover:rotate-12 transition-transform" />
+          Sign in with GitHub
+        </Button>
+        
+        {/* Floating Elements */}
+        <div className="absolute top-1/4 left-1/4 w-3 h-3 bg-primary rounded-full pulse-flow" />
+        <div className="absolute top-1/3 right-1/4 w-2 h-2 bg-accent rounded-full pulse-flow animation-delay-1000" />
+        <div className="absolute bottom-1/4 left-1/3 w-4 h-4 bg-secondary rounded-full pulse-flow animation-delay-2000" />
+      </div>
+    </section>
+  );
+};
+
+export default HeroSection;

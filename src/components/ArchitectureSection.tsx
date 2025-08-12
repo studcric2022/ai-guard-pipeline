@@ -1,4 +1,5 @@
 import architectureDiagram from "@/assets/architecture-diagram.jpg";
+import image from './AI-Based Anomaly Detection Architecture (1).png';
 
 const ArchitectureSection = () => {
   return (
@@ -15,7 +16,7 @@ const ArchitectureSection = () => {
         
         <div className="gradient-card rounded-2xl p-8 mb-12">
           <img 
-            src={architectureDiagram} 
+            src={image} 
             alt="Technical Architecture Diagram showing CI/CD Tools → Kafka → Feature Extraction → AI Models → Alerts/Dashboards"
             className="w-full rounded-xl shadow-2xl"
           />

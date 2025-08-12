@@ -1,84 +1,281 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { Shield, Lock, Eye, FileText } from "lucide-react";
+import React from 'react';
+import { Box, Typography, Stack, Card, CardContent, Chip } from '@mui/material';
+import { styled } from '@mui/material/styles';
+import SecurityIcon from '@mui/icons-material/Security';
+import LockIcon from '@mui/icons-material/Lock';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
+import GitHubIcon from '@mui/icons-material/GitHub';
+import GradientSpotlight from '@/components/GradientSpotlight';
+import DarkGlassCard from '@/components/DarkGlassCard';
+import { Shield } from 'lucide-react';
+
+const SectionContainer = styled(Box)(({ theme }) => ({
+  padding: '10px',
+  background: '#000000',
+  position: 'relative',
+  overflow: 'hidden',
+  '&::before': {
+    content: '""',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    background: 'linear-gradient(180deg, rgba(4, 92, 67, 0.06) 0%, rgba(2, 27, 35, 0.8) 50%, rgba(10, 182, 188, 0.04) 100%)',
+    zIndex: 0
+  }
+}));
+
+const SecurityIcon_Styled = styled(Box)(({ theme }) => ({
+  width: '60px',
+  height: '60px',
+  borderRadius: '16px',
+  background: `linear-gradient(135deg, #3DC4C9, #3DC4C9)`,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  marginBottom: '10px',
+  transition: 'all 0.3s ease',
+  '& .MuiSvgIcon-root': {
+    fontSize: '1.8rem',
+    color: 'white'
+  }
+}));
+
+const TrustBadge = styled(Chip)(({ theme }) => ({
+  background: `linear-gradient(45deg, #0AB6BC, #045C43)`,
+  color: 'white',
+  fontWeight: 600,
+  fontSize: '0.75rem',
+  border: '1px solid rgba(10, 182, 188, 0.3)',
+  '& .MuiChip-icon': {
+    color: 'white'
+  }
+}));
+
+const OAuthScopeBox = styled(Box)(({ theme }) => ({
+  background: 'rgba(4, 92, 67, 0.12)',
+  border: '1px solid rgba(4, 92, 67, 0.25)',
+  borderRadius: '12px',
+  padding: '10px',
+  marginBottom: '10px',
+  backdropFilter: 'blur(10px)'
+}));
 
 const securityFeatures = [
   {
-    icon: Eye,
-    title: "Limited GitHub Scopes",
-    description: "Only read access to selected repositories & workflows"
+    icon: <GitHubIcon />,
+    title: 'GitHub OAuth Scopes',
+    description: 'We only request minimal permissions needed for monitoring',
+    details: [
+      'repo: Read access to selected repositories',
+      'read:org: Access to organization repositories',
+      'read:workflow: Read GitHub Actions workflow logs'
+    ]
   },
   {
-    icon: Lock,
-    title: "Encrypted Storage",
-    description: "Logs stored securely with encryption at rest & in transit"
+    icon: <LockIcon />,
+    title: 'Data Encryption',
+    description: 'Your data is protected with enterprise-grade encryption',
+    details: [
+      'AES-256 encryption at rest',
+      'TLS 1.3 encryption in transit',
+      'End-to-end encrypted log processing'
+    ]
   },
   {
-    icon: Shield,
-    title: "No Code Modification",
-    description: "We never modify your repositories or pipeline configurations"
+    icon: <VisibilityOffIcon />,
+    title: 'Privacy First',
+    description: 'We never modify your code or access sensitive information',
+    details: [
+      'Read-only access to CI/CD logs',
+      'No access to source code',
+      'No modification of repositories or workflows'
+    ]
   },
   {
-    icon: FileText,
-    title: "Compliance Ready",
-    description: "SOC 2 compliant with comprehensive audit logs"
+    icon: <VerifiedUserIcon />,
+    title: 'Compliance Ready',
+    description: 'Built with enterprise security standards in mind',
+    details: [
+      'SOC 2 Type II compliant infrastructure',
+      'GDPR and CCPA compliant data handling',
+      'Regular security audits and penetration testing'
+    ]
   }
 ];
 
-const SecuritySection = () => {
+const SecuritySection: React.FC = () => {
   return (
-    <section className="py-20 px-6">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">
-            <span className="gradient-text">Security & Privacy</span>
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Your data security is our top priority. We follow industry best practices to keep your information safe.
-          </p>
-        </div>
-        
-        <div className="grid md:grid-cols-2 gap-8 mb-12">
-          {securityFeatures.map((feature, index) => {
-            const Icon = feature.icon;
-            return (
-              <Card key={index} className="gradient-card hover:scale-105 transition-transform duration-300">
-                <CardContent className="p-8 flex items-start gap-4">
-                  <div className="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Icon className="h-6 w-6 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold mb-2">{feature.title}</h3>
-                    <p className="text-muted-foreground">{feature.description}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-        
-        <Card className="gradient-card border-primary/20">
-          <CardContent className="p-8 text-center">
-            <Shield className="h-12 w-12 text-primary mx-auto mb-4" />
-            <h3 className="text-xl font-semibold mb-4">GitHub OAuth Permissions</h3>
-            <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
+    <SectionContainer>
+      {/* Gradient spotlights for security section */}
+      <GradientSpotlight 
+        variant="secondary" 
+        size="large" 
+        position={{ top: '30%', left: '20%' }}
+        opacity={0.12}
+      />
+      <GradientSpotlight 
+        variant="accent" 
+        size="medium" 
+        position={{ bottom: '25%', right: '15%' }}
+        opacity={0.08}
+      />
+
+      <Stack sx={{ px: 4, maxWidth: '1400px', mx: 'auto', position: 'relative', zIndex: 1 }} spacing={6}>
+        <Stack alignItems="center" spacing={2} sx={{ textAlign: 'center' }}>
+          <TrustBadge 
+            icon={<SecurityIcon />} 
+            label="Enterprise Security" 
+          />
+          <Typography 
+            variant="h2" 
+            sx={{ 
+              fontSize: { xs: '2rem', md: '2.5rem' },
+              background: 'linear-gradient(45deg, #F6F6F6, #045C43)',
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              fontWeight: 600
+            }}
+          >
+            Security & Privacy
+          </Typography>
+          <Typography 
+            variant="h6" 
+            sx={{ 
+              color: '#B0BEC5',
+              maxWidth: '800px'
+            }}
+          >
+            Your security is our priority. We follow industry best practices to protect your data and respect your privacy.
+          </Typography>
+        </Stack>
+
+        <Box sx={{ 
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' },
+          gap: 4
+        }}>
+          {securityFeatures.map((feature, index) => (
+            <DarkGlassCard key={index} variant="secondary" sx={{ height: '100%' }}>
+              <Box sx={{ p: 0 }}>
+                <SecurityIcon_Styled>
+                  {feature.icon}
+                </SecurityIcon_Styled>
+                
+                <Typography 
+                  variant="h5" 
+                  sx={{ 
+                    mb: 2, 
+                    fontWeight: 600,
+                    color: '#F6F6F6'
+                  }}
+                >
+                  {feature.title}
+                </Typography>
+                
+                <Typography 
+                  variant="body1" 
+                  sx={{ 
+                    mb: 3, 
+                    lineHeight: 1.6,
+                    color: '#B0BEC5'
+                  }}
+                >
+                  {feature.description}
+                </Typography>
+                
+                <Stack spacing={1}>
+                  {feature.details.map((detail, detailIndex) => (
+                    <Box 
+                      key={detailIndex}
+                      sx={{ 
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        gap: 2,
+                        p: 2,
+                        borderRadius: 2,
+                        background: 'rgba(4, 92, 67, 0.1)',
+                        border: '1px solid rgba(4, 92, 67, 0.2)'
+                      }}
+                    >
+                      <Box 
+                        sx={{ 
+                          width: 8, 
+                          height: 8, 
+                          borderRadius: '50%',
+                          background: '#045C43',
+                          mt: 1,
+                          flexShrink: 0
+                        }}
+                      />
+                      <Typography variant="body2" sx={{ color: '#B0BEC5' }}>
+                        {detail}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Stack>
+              </Box>
+            </DarkGlassCard>
+          ))}
+        </Box>
+
+        {/* OAuth Consent Information */}
+        <Card sx={{ 
+          background: 'rgba(10, 182, 188, 0.1)',
+          border: '1px solid rgba(10, 182, 188, 0.2)',
+          borderRadius: 3
+        }}>
+          <CardContent sx={{ p: 4, textAlign: 'center' }}>
+            <Shield style={{ height: '48px', width: '48px', color: '#0AB6BC', margin: '0 auto 16px' }} />
+            <Typography variant="h5" sx={{ mb: 2, fontWeight: 600, color: '#F6F6F6' }}>
+              GitHub OAuth Permissions
+            </Typography>
+            <Typography variant="body1" sx={{ mb: 3, color: '#B0BEC5', maxWidth: '800px', mx: 'auto' }}>
               By signing in, you grant permission to read CI/CD logs for analysis. 
               We never modify your repositories, access sensitive data, or make changes to your codebase.
-            </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <div className="bg-primary/10 border border-primary/20 rounded-lg px-4 py-2">
-                <span className="text-sm font-medium">repo (read-only)</span>
-              </div>
-              <div className="bg-primary/10 border border-primary/20 rounded-lg px-4 py-2">
-                <span className="text-sm font-medium">read:org</span>
-              </div>
-              <div className="bg-primary/10 border border-primary/20 rounded-lg px-4 py-2">
-                <span className="text-sm font-medium">read:workflow</span>
-              </div>
-            </div>
+            </Typography>
+            <Stack direction="row" spacing={2} justifyContent="center" flexWrap="wrap">
+              <Box sx={{ 
+                background: 'rgba(10, 182, 188, 0.1)',
+                border: '1px solid rgba(10, 182, 188, 0.2)',
+                borderRadius: 2,
+                px: 3,
+                py: 1
+              }}>
+                <Typography variant="body2" sx={{ fontWeight: 500, color: '#0AB6BC' }}>
+                  repo (read-only)
+                </Typography>
+              </Box>
+              <Box sx={{ 
+                background: 'rgba(10, 182, 188, 0.1)',
+                border: '1px solid rgba(10, 182, 188, 0.2)',
+                borderRadius: 2,
+                px: 3,
+                py: 1
+              }}>
+                <Typography variant="body2" sx={{ fontWeight: 500, color: '#0AB6BC' }}>
+                  read:org
+                </Typography>
+              </Box>
+              <Box sx={{ 
+                background: 'rgba(10, 182, 188, 0.1)',
+                border: '1px solid rgba(10, 182, 188, 0.2)',
+                borderRadius: 2,
+                px: 3,
+                py: 1
+              }}>
+                <Typography variant="body2" sx={{ fontWeight: 500, color: '#0AB6BC' }}>
+                  read:workflow
+                </Typography>
+              </Box>
+            </Stack>
           </CardContent>
         </Card>
-      </div>
-    </section>
+      </Stack>
+    </SectionContainer>
   );
 };
 

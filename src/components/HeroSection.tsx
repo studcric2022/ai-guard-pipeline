@@ -1,12 +1,25 @@
 import { Button } from "@/components/ui/button";
-import { Github } from "lucide-react";
+import GitHubIcon from '@mui/icons-material/GitHub';
+import { useNavigate } from "react-router-dom";
 import heroBackground from "@/assets/hero-background.jpg";
 
-const HeroSection = () => {
+interface HeroSectionProps {
+  onSignIn?: () => void;
+}
+
+const HeroSection: React.FC<HeroSectionProps> = ({ onSignIn }) => {
+  const navigate = useNavigate();
+
   const handleGitHubLogin = () => {
-    // In a real implementation, this would redirect to GitHub OAuth
-    console.log("Redirecting to GitHub OAuth...");
-    alert("GitHub OAuth integration would be implemented here with backend support");
+    if (onSignIn) {
+      onSignIn();
+      // Redirect to dashboard after successful sign-in
+      navigate('/dashboard');
+    } else {
+      // Fallback for when onSignIn is not provided
+      console.log("Redirecting to GitHub OAuth...");
+      alert("GitHub OAuth integration would be implemented here with backend support");
+    }
   };
 
   return (
@@ -35,11 +48,17 @@ const HeroSection = () => {
         </p>
         
         <Button 
-          onClick={() => window.location.href = '/dashboard'}
-          className="btn-hero text-lg group"
+          onClick={handleGitHubLogin}
+          className="btn-hero text-white group bg-linear-gradient(45deg, #0AB6BC, #045C43)"
           size="lg"
+          style={{
+            fontSize: '1.25rem',
+            fontWeight: 600,
+            padding: '10px 20px',
+            borderRadius: '20px',
+          }}
         >
-          <Github className="mr-3 h-6 w-6 group-hover:rotate-12 transition-transform" />
+          <GitHubIcon className="mr-3 h-8 w-10 group-hover:rotate-12 transition-transform text-white" fontSize="large"/>
           Sign in with GitHub
         </Button>
         

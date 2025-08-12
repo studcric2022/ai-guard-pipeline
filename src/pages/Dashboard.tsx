@@ -36,11 +36,11 @@ const Dashboard = () => {
             <div className="flex items-center gap-4">
               <div className="hidden sm:flex items-center gap-3 px-3 py-2 bg-card rounded-lg border">
                 <img 
-                  src={user?.avatar_url} 
-                  alt={user?.name}
+                  src={user?.user_metadata?.avatar_url || 'https://github.com/github.png'} 
+                  alt={user?.user_metadata?.full_name || user?.email}
                   className="w-7 h-7 rounded-full"
                 />
-                <span className="text-sm font-medium">{user?.name}</span>
+                <span className="text-sm font-medium">{user?.user_metadata?.full_name || user?.email}</span>
               </div>
               <Button variant="outline" size="sm" onClick={signOut}>
                 <LogOut className="w-4 h-4 mr-2" />

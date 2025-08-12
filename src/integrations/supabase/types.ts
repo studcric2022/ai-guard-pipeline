@@ -202,6 +202,134 @@ export type Database = {
           },
         ]
       }
+      github_repositories: {
+        Row: {
+          clone_url: string
+          created_at: string
+          default_branch: string | null
+          description: string | null
+          full_name: string
+          github_created_at: string | null
+          github_id: number
+          github_updated_at: string | null
+          has_actions: boolean
+          html_url: string
+          id: string
+          language: string | null
+          name: string
+          private: boolean
+          topics: string[] | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          clone_url: string
+          created_at?: string
+          default_branch?: string | null
+          description?: string | null
+          full_name: string
+          github_created_at?: string | null
+          github_id: number
+          github_updated_at?: string | null
+          has_actions?: boolean
+          html_url: string
+          id?: string
+          language?: string | null
+          name: string
+          private?: boolean
+          topics?: string[] | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          clone_url?: string
+          created_at?: string
+          default_branch?: string | null
+          description?: string | null
+          full_name?: string
+          github_created_at?: string | null
+          github_id?: number
+          github_updated_at?: string | null
+          has_actions?: boolean
+          html_url?: string
+          id?: string
+          language?: string | null
+          name?: string
+          private?: boolean
+          topics?: string[] | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      github_workflow_runs: {
+        Row: {
+          actor_login: string
+          branch: string
+          commit_message: string | null
+          commit_sha: string
+          conclusion: string | null
+          created_at: string
+          github_run_id: number
+          id: string
+          repository_id: string
+          run_completed_at: string | null
+          run_number: number
+          run_started_at: string | null
+          status: string
+          updated_at: string
+          user_id: string
+          workflow_id: number
+          workflow_name: string
+        }
+        Insert: {
+          actor_login: string
+          branch: string
+          commit_message?: string | null
+          commit_sha: string
+          conclusion?: string | null
+          created_at?: string
+          github_run_id: number
+          id?: string
+          repository_id: string
+          run_completed_at?: string | null
+          run_number: number
+          run_started_at?: string | null
+          status: string
+          updated_at?: string
+          user_id: string
+          workflow_id: number
+          workflow_name: string
+        }
+        Update: {
+          actor_login?: string
+          branch?: string
+          commit_message?: string | null
+          commit_sha?: string
+          conclusion?: string | null
+          created_at?: string
+          github_run_id?: number
+          id?: string
+          repository_id?: string
+          run_completed_at?: string | null
+          run_number?: number
+          run_started_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          workflow_id?: number
+          workflow_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "github_workflow_runs_repository_id_fkey"
+            columns: ["repository_id"]
+            isOneToOne: false
+            referencedRelation: "github_repositories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       locations: {
         Row: {
           address: string | null
@@ -377,6 +505,86 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      user_github_tokens: {
+        Row: {
+          access_token_hash: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          token_scope: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          access_token_hash: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          token_scope: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token_hash?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          token_scope?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      workflow_logs: {
+        Row: {
+          anomaly_reason: string | null
+          anomaly_score: number | null
+          created_at: string
+          id: string
+          is_anomaly: boolean | null
+          log_content: string
+          log_level: string | null
+          processed_at: string | null
+          step_name: string
+          user_id: string
+          workflow_run_id: string
+        }
+        Insert: {
+          anomaly_reason?: string | null
+          anomaly_score?: number | null
+          created_at?: string
+          id?: string
+          is_anomaly?: boolean | null
+          log_content: string
+          log_level?: string | null
+          processed_at?: string | null
+          step_name: string
+          user_id: string
+          workflow_run_id: string
+        }
+        Update: {
+          anomaly_reason?: string | null
+          anomaly_score?: number | null
+          created_at?: string
+          id?: string
+          is_anomaly?: boolean | null
+          log_content?: string
+          log_level?: string | null
+          processed_at?: string | null
+          step_name?: string
+          user_id?: string
+          workflow_run_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workflow_logs_workflow_run_id_fkey"
+            columns: ["workflow_run_id"]
+            isOneToOne: false
+            referencedRelation: "github_workflow_runs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

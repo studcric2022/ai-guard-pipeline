@@ -1,1 +1,7 @@
 project_id = "ltwclupwoyxsiloxzjwo"
+
+[functions.github-oauth]
+verify_jwt = false
+
+[functions.github-api]
+verify_jwt = true

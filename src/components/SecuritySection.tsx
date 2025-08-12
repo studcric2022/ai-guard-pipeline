@@ -159,7 +159,7 @@ const SecuritySection: React.FC = () => {
           gap: 4
         }}>
           {securityFeatures.map((feature, index) => (
-            <DarkGlassCard key={index} variant="secondary" sx={{ height: '100%' }}>
+            <DarkGlassCard key={index} variant="secondary" className="h-full">
               <Box sx={{ p: 0 }}>
                 <SecurityIcon_Styled>
                   {feature.icon}

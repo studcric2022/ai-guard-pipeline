@@ -125,7 +125,7 @@ const RepositoryCard: React.FC<RepositoryCardProps> = ({
   };
 
   return (
-    <DarkGlassCard variant="primary" glowEffect={true} sx={{ height: '100%' }}>
+    <DarkGlassCard variant="primary" glowEffect={true} className="h-full">
       <CardContent sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}>
         {/* Header */}
         <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 3 }}>

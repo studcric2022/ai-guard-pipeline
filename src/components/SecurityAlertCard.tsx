@@ -117,7 +117,7 @@ const SecurityAlertCard: React.FC<SecurityAlertCardProps> = ({
   };
 
   return (
-    <DarkGlassCard variant={getCardVariant(alert.severity)} glowEffect={true} sx={{ height: '100%' }}>
+    <DarkGlassCard variant={getCardVariant(alert.severity)} glowEffect={true} className="h-full">
       <CardContent sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}>
         {/* Header */}
         <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 2 }}>

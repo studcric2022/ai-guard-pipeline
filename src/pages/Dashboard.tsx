@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
-import RepositorySelection from '@/components/dashboard/RepositorySelection';
+import GitHubRepositorySelector from '@/components/dashboard/GitHubRepositorySelector';
+import PipelineMonitor from '@/components/dashboard/PipelineMonitor';
 import LogsMonitoring from '@/components/dashboard/LogsMonitoring';
 import AnomalyDetection from '@/components/dashboard/AnomalyDetection';
 import AlertsPanel from '@/components/dashboard/AlertsPanel';
@@ -10,7 +11,7 @@ import { LogOut, Shield, Activity, AlertTriangle, Clock } from 'lucide-react';
 
 const Dashboard = () => {
   const { user, signOut } = useAuth();
-  const [selectedRepo, setSelectedRepo] = useState<string | null>(null);
+  const [selectedRepo, setSelectedRepo] = useState<any | null>(null);
 
   return (
     <div className="min-h-screen bg-background">
@@ -29,7 +30,7 @@ const Dashboard = () => {
                 <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-primary/10 rounded-full">
                   <div className="w-2 h-2 bg-primary rounded-full pulse-flow" />
                   <span className="text-sm text-muted-foreground">Monitoring:</span>
-                  <span className="text-sm text-primary font-medium">{selectedRepo}</span>
+                  <span className="text-sm text-primary font-medium">{selectedRepo?.name}</span>
                 </div>
               )}
             </div>
@@ -57,7 +58,7 @@ const Dashboard = () => {
           <div className="flex flex-col lg:flex-row gap-8 min-h-[calc(100vh-200px)]">
             {/* Repository Selection - Left Side */}
             <div className="lg:w-1/3">
-              <RepositorySelection onRepoSelect={setSelectedRepo} selectedRepo={selectedRepo} />
+              <GitHubRepositorySelector onRepoSelect={setSelectedRepo} selectedRepo={selectedRepo} />
             </div>
             
             {/* Welcome Content - Right Side */}
@@ -97,7 +98,7 @@ const Dashboard = () => {
             <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
               {/* Repository Selection - Compact */}
               <div className="xl:col-span-2">
-                <RepositorySelection onRepoSelect={setSelectedRepo} selectedRepo={selectedRepo} />
+                <GitHubRepositorySelector onRepoSelect={setSelectedRepo} selectedRepo={selectedRepo} />
               </div>
 
               {/* System Status - Enhanced */}
@@ -145,7 +146,12 @@ const Dashboard = () => {
               </div>
             </div>
 
-            {/* Middle Row - Main Monitoring Components */}
+            {/* Middle Row - Pipeline Monitor */}
+            <div className="w-full mb-6">
+              <PipelineMonitor repository={selectedRepo} />
+            </div>
+
+            {/* Monitoring Components */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
               {/* Logs Monitoring */}
               <div className="space-y-6">

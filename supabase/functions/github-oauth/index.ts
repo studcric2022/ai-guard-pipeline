@@ -22,8 +22,8 @@ serve(async (req) => {
     if (action === 'authorize') {
       // Generate GitHub OAuth URL
       const clientId = Deno.env.get('GITHUB_CLIENT_ID');
-      // Use the redirect URI that matches the Supabase edge function
-      const redirectUri = `https://ltwclupwoyxsiloxzjwo.supabase.co/functions/v1/github-oauth?action=callback`;
+      // Use the redirect URI that matches the frontend callback URL
+      const redirectUri = `https://ai-detection-pipeline.lovable.app/auth/callback`;
       
       if (!clientId) {
         throw new Error('GitHub Client ID not configured');

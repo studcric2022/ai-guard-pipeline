@@ -50,19 +50,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       setIsLoading(true);
       
-      // Call our GitHub OAuth edge function using Supabase client
-      const { data, error } = await supabase.functions.invoke('github-oauth', {
-        body: { action: 'authorize' }
+      // Use Supabase's built-in GitHub OAuth
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'github',
+        options: {
+          redirectTo: `${window.location.origin}/dashboard`,
+          scopes: 'repo workflow admin:repo_hook read:org read:user user:email security_events admin:org_hook'
+        }
       });
 
       if (error) {
-        throw new Error('Failed to initiate GitHub OAuth');
+        console.error('GitHub sign-in error:', error);
+        setIsLoading(false);
+        throw error;
       }
-
-      const { authUrl } = data;
-      
-      // Redirect to GitHub OAuth
-      window.location.href = authUrl;
     } catch (error) {
       console.error('GitHub sign-in error:', error);
       setIsLoading(false);

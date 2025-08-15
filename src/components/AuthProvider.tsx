@@ -50,18 +50,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       setIsLoading(true);
       
-      // Call our GitHub OAuth edge function
-      const response = await fetch(`https://ltwclupwoyxsiloxzjwo.supabase.co/functions/v1/github-oauth?action=authorize`, {
-        headers: {
-          'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx0d2NsdXB3b3l4c2lsb3h6andvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ0MjA2MzksImV4cCI6MjA2OTk5NjYzOX0.0pplko1V8FG4ZIcm0i5mgoE51FBaGhqRwTGZjQEL8Ws`,
-        },
+      // Call our GitHub OAuth edge function using Supabase client
+      const { data, error } = await supabase.functions.invoke('github-oauth', {
+        body: { action: 'authorize' }
       });
 
-      if (!response.ok) {
+      if (error) {
         throw new Error('Failed to initiate GitHub OAuth');
       }
 
-      const { authUrl } = await response.json();
+      const { authUrl } = data;
       
       // Redirect to GitHub OAuth
       window.location.href = authUrl;

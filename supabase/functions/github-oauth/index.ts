@@ -15,7 +15,17 @@ serve(async (req) => {
 
   try {
     const url = new URL(req.url);
-    const action = url.searchParams.get('action');
+    let action = url.searchParams.get('action');
+    
+    // If no action in query params, check the request body
+    if (!action && req.method === 'POST') {
+      try {
+        const body = await req.json();
+        action = body.action;
+      } catch (e) {
+        // If body parsing fails, continue with query param approach
+      }
+    }
     
     console.log('GitHub OAuth action:', action);
 
@@ -29,11 +39,16 @@ serve(async (req) => {
         throw new Error('GitHub Client ID not configured');
       }
 
-      // Required scopes for the application
+      // Required scopes for comprehensive CI/CD monitoring
       const scopes = [
-        'repo',           // Access to repositories (or public_repo for public only)
-        'read:org',       // Read organization membership
-        'read:workflow'   // Read GitHub Actions workflow runs and logs
+        'repo',                 // Full control of repositories (code, commit statuses, deployments)
+        'workflow',             // Update GitHub Actions workflows and runs
+        'admin:repo_hook',      // Read and write repository hooks (webhooks)
+        'read:org',             // Read organization membership
+        'read:user',            // Read user profile data
+        'user:email',           // Access user email addresses
+        'security_events',      // Read security events
+        'admin:org_hook'        // Organization webhooks (if needed for org-level monitoring)
       ].join(' ');
 
       const githubAuthUrl = new URL('https://github.com/login/oauth/authorize');

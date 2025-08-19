@@ -35,20 +35,20 @@ serve(async (req) => {
     
     console.log('GitHub API action:', action);
 
-    // Get user's GitHub token (you'd need to implement secure token storage/retrieval)
+    // Try to get a stored GitHub token reference. For now we rely on an env token fallback.
     const { data: tokenData } = await supabase
       .from('user_github_tokens')
       .select('*')
       .eq('user_id', user.id)
       .single();
 
-    if (!tokenData) {
+    // Note: In production, securely store and retrieve the actual token.
+    // For development, fall back to an environment variable if no stored token is available.
+    const githubToken = Deno.env.get('GITHUB_TOKEN');
+
+    if (!tokenData && !githubToken) {
       throw new Error('GitHub token not found. Please re-authenticate.');
     }
-
-    // Note: In production, you'd need to securely store and retrieve the actual token
-    // For now, we'll use a placeholder - implement proper token encryption/decryption
-    const githubToken = Deno.env.get('GITHUB_TOKEN'); // Fallback for development
 
     if (action === 'repositories') {
       // Fetch user repositories

@@ -7,13 +7,70 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instanciate createClient with right options
+  // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "13.0.4"
   }
   public: {
     Tables: {
+      anomaly_logs: {
+        Row: {
+          confidence: number
+          dst_ip: unknown | null
+          flow_id: string
+          id: string
+          is_anomaly: boolean
+          model_id: string | null
+          packet_length: number | null
+          pipeline: string
+          prediction: string
+          processed_at: string
+          protocol: string | null
+          raw_log_data: Json | null
+          src_ip: unknown | null
+          stage: string
+          timestamp: string
+          user_id: string
+        }
+        Insert: {
+          confidence: number
+          dst_ip?: unknown | null
+          flow_id: string
+          id?: string
+          is_anomaly?: boolean
+          model_id?: string | null
+          packet_length?: number | null
+          pipeline: string
+          prediction: string
+          processed_at?: string
+          protocol?: string | null
+          raw_log_data?: Json | null
+          src_ip?: unknown | null
+          stage: string
+          timestamp: string
+          user_id: string
+        }
+        Update: {
+          confidence?: number
+          dst_ip?: unknown | null
+          flow_id?: string
+          id?: string
+          is_anomaly?: boolean
+          model_id?: string | null
+          packet_length?: number | null
+          pipeline?: string
+          prediction?: string
+          processed_at?: string
+          protocol?: string | null
+          raw_log_data?: Json | null
+          src_ip?: unknown | null
+          stage?: string
+          timestamp?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       attendance: {
         Row: {
           check_in_time: string | null
@@ -102,6 +159,90 @@ export type Database = {
           record_id?: string | null
           table_name?: string
           user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      datasets: {
+        Row: {
+          created_at: string
+          dataset_type: string
+          feature_count: number | null
+          file_path: string
+          file_size: number
+          id: string
+          name: string
+          preprocessing_config: Json | null
+          preprocessing_status: string
+          record_count: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dataset_type: string
+          feature_count?: number | null
+          file_path: string
+          file_size: number
+          id?: string
+          name: string
+          preprocessing_config?: Json | null
+          preprocessing_status?: string
+          record_count?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dataset_type?: string
+          feature_count?: number | null
+          file_path?: string
+          file_size?: number
+          id?: string
+          name?: string
+          preprocessing_config?: Json | null
+          preprocessing_status?: string
+          record_count?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      elk_configs: {
+        Row: {
+          api_key_hash: string | null
+          created_at: string
+          elasticsearch_url: string
+          id: string
+          index_pattern: string
+          is_active: boolean
+          kibana_url: string | null
+          logstash_url: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          api_key_hash?: string | null
+          created_at?: string
+          elasticsearch_url: string
+          id?: string
+          index_pattern?: string
+          is_active?: boolean
+          kibana_url?: string | null
+          logstash_url?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          api_key_hash?: string | null
+          created_at?: string
+          elasticsearch_url?: string
+          id?: string
+          index_pattern?: string
+          is_active?: boolean
+          kibana_url?: string | null
+          logstash_url?: string | null
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -330,6 +471,84 @@ export type Database = {
           },
         ]
       }
+      grafana_configs: {
+        Row: {
+          api_key_hash: string
+          created_at: string
+          dashboard_config: Json | null
+          dashboard_id: string | null
+          grafana_url: string
+          id: string
+          is_active: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          api_key_hash: string
+          created_at?: string
+          dashboard_config?: Json | null
+          dashboard_id?: string | null
+          grafana_url: string
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          api_key_hash?: string
+          created_at?: string
+          dashboard_config?: Json | null
+          dashboard_id?: string | null
+          grafana_url?: string
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      jenkins_configs: {
+        Row: {
+          api_token_hash: string
+          created_at: string
+          id: string
+          is_active: boolean
+          jenkins_url: string
+          last_sync_at: string | null
+          project_name: string
+          updated_at: string
+          user_id: string
+          username: string
+          webhook_enabled: boolean
+        }
+        Insert: {
+          api_token_hash: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          jenkins_url: string
+          last_sync_at?: string | null
+          project_name: string
+          updated_at?: string
+          user_id: string
+          username: string
+          webhook_enabled?: boolean
+        }
+        Update: {
+          api_token_hash?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          jenkins_url?: string
+          last_sync_at?: string | null
+          project_name?: string
+          updated_at?: string
+          user_id?: string
+          username?: string
+          webhook_enabled?: boolean
+        }
+        Relationships: []
+      }
       locations: {
         Row: {
           address: string | null
@@ -360,6 +579,54 @@ export type Database = {
           name?: string
           state?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      ml_models: {
+        Row: {
+          architecture: Json
+          created_at: string
+          id: string
+          is_active: boolean
+          model_file_path: string | null
+          model_type: string
+          name: string
+          performance_metrics: Json | null
+          training_config: Json | null
+          training_dataset_id: string | null
+          training_status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          architecture: Json
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          model_file_path?: string | null
+          model_type?: string
+          name: string
+          performance_metrics?: Json | null
+          training_config?: Json | null
+          training_dataset_id?: string | null
+          training_status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          architecture?: Json
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          model_file_path?: string | null
+          model_type?: string
+          name?: string
+          performance_metrics?: Json | null
+          training_config?: Json | null
+          training_dataset_id?: string | null
+          training_status?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -597,8 +864,8 @@ export type Database = {
       }
       has_role: {
         Args: {
-          _user_id: string
           _role: Database["public"]["Enums"]["user_role"]
+          _user_id: string
         }
         Returns: boolean
       }

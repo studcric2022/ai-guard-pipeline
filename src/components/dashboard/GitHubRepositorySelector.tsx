@@ -34,7 +34,7 @@ const GitHubRepositorySelector = ({ onRepoSelect, selectedRepo }: GitHubReposito
   const [searchTerm, setSearchTerm] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const { user, signInWithGitHub } = useAuth();
+  const { user,session, signInWithGitHub } = useAuth();
   const { toast } = useToast();
 
   const fetchRepositories = async () => {
@@ -46,7 +46,7 @@ const GitHubRepositorySelector = ({ onRepoSelect, selectedRepo }: GitHubReposito
         `https://ltwclupwoyxsiloxzjwo.supabase.co/functions/v1/github-api?action=repositories`,
         {
           headers: {
-            'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx0d2NsdXB3b3l4c2lsb3h6andvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ0MjA2MzksImV4cCI6MjA2OTk5NjYzOX0.0pplko1V8FG4ZIcm0i5mgoE51FBaGhqRwTGZjQEL8Ws`,
+            'Authorization': `Bearer ${session?.access_token}`,
           },
         }
       );

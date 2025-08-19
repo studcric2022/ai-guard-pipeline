@@ -26,25 +26,38 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
+      async (event, session) => {
         console.log('Auth state change:', event, session?.user?.id);
+  
         setSession(session);
         setUser(session?.user ?? null);
         setIsLoading(false);
+  
+        if (session?.provider_token && session.user) {
+          // Save GitHub access token in your table
+          const { error } = await supabase.from("user_github_tokens").upsert({
+            user_id: session.user.id,
+            access_token_hash: session.provider_token,
+            token_scope: "repo workflow read:org read:user user:email security_events",
+            expires_at: session.expires_at ? new Date(session.expires_at * 1000).toISOString() : null
+          });
+  
+          if (error) console.error("Error saving GitHub token:", error);
+          else console.log("GitHub token saved for user:", session.user.id);
+        }
       }
     );
-
-    // THEN check for existing session
+  
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
       setIsLoading(false);
     });
-
+  
     return () => subscription.unsubscribe();
   }, []);
+  
 
   const signInWithGitHub = async () => {
     try {
@@ -55,7 +68,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         provider: 'github',
         options: {
           redirectTo: `${window.location.origin}/dashboard`,
-          scopes: 'repo workflow admin:repo_hook read:org read:user user:email security_events admin:org_hook'
+          scopes: 'repo workflow read:org read:user user:email security_events'
         }
       });
 
@@ -75,6 +88,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
+      
     } catch (error) {
       console.error('Sign out error:', error);
       throw error;

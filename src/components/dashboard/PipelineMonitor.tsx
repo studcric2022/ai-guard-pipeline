@@ -48,11 +48,11 @@ interface PipelineMonitorProps {
 const PipelineMonitor = ({ repository }: PipelineMonitorProps) => {
   const [workflowRuns, setWorkflowRuns] = useState<WorkflowRun[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const { toast } = useToast();
 
   const fetchWorkflowRuns = async () => {
-    if (!repository || !user) return;
+    if (!repository || !user || !session?.access_token) return;
     
     setIsLoading(true);
     try {
@@ -61,7 +61,7 @@ const PipelineMonitor = ({ repository }: PipelineMonitorProps) => {
         `https://ltwclupwoyxsiloxzjwo.supabase.co/functions/v1/github-api?action=workflow-runs&owner=${owner}&repo=${repo}`,
         {
           headers: {
-            'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx0d2NsdXB3b3l4c2lsb3h6andvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ0MjA2MzksImV4cCI6MjA2OTk5NjYzOX0.0pplko1V8FG4ZIcm0i5mgoE51FBaGhqRwTGZjQEL8Ws`,
+            'Authorization': `Bearer ${session.access_token}`,
           },
         }
       );

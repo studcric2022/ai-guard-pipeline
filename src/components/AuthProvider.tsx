@@ -67,7 +67,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'github',
         options: {
-          redirectTo: `${window.location.origin}/dashboard`,
+          redirectTo: `https://preview--ai-detection-pipeline.lovable.app/dashboard`,
           scopes: 'repo workflow read:org read:user user:email security_events'
         }
       });

@@ -7,6 +7,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import { Search, GitBranch, Clock, Shield, RefreshCw, ExternalLink } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
+import { supabase } from '@/integrations/supabase/client';
 
 interface GitHubRepository {
   id: number;
@@ -34,7 +35,7 @@ const GitHubRepositorySelector = ({ onRepoSelect, selectedRepo }: GitHubReposito
   const [searchTerm, setSearchTerm] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const { user,session, signInWithGitHub } = useAuth();
+  const { user, signInWithGitHub } = useAuth();
   const { toast } = useToast();
 
   const fetchRepositories = async () => {
@@ -42,20 +43,14 @@ const GitHubRepositorySelector = ({ onRepoSelect, selectedRepo }: GitHubReposito
     
     setIsLoading(true);
     try {
-      const response = await fetch(
-        `https://ltwclupwoyxsiloxzjwo.supabase.co/functions/v1/github-api?action=repositories`,
-        {
-          headers: {
-            'Authorization': `Bearer ${session?.access_token}`,
-          },
-        }
-      );
+      const { data, error } = await supabase.functions.invoke('github-api', {
+        body: { action: 'repositories' }
+      });
 
-      if (!response.ok) {
-        throw new Error('Failed to fetch repositories');
+      if (error) {
+        throw new Error(error.message);
       }
 
-      const data = await response.json();
       setRepositories(data.repositories || []);
       setIsAuthenticated(true);
       

@@ -27,24 +27,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+      (event, session) => {
         console.log('Auth state change:', event, session?.user?.id);
   
+        // Only synchronous state updates here
         setSession(session);
         setUser(session?.user ?? null);
         setIsLoading(false);
   
+        // Defer Supabase calls with setTimeout to prevent deadlock
         if (session?.provider_token && session.user) {
-          // Save GitHub access token in your table
-          const { error } = await supabase.from("user_github_tokens").upsert({
-            user_id: session.user.id,
-            access_token_hash: session.provider_token,
-            token_scope: "repo workflow read:org read:user user:email security_events",
-            expires_at: session.expires_at ? new Date(session.expires_at * 1000).toISOString() : null
-          });
-  
-          if (error) console.error("Error saving GitHub token:", error);
-          else console.log("GitHub token saved for user:", session.user.id);
+          setTimeout(() => {
+            supabase.from("user_github_tokens").upsert({
+              user_id: session.user.id,
+              access_token_hash: session.provider_token,
+              token_scope: "repo workflow read:org read:user user:email security_events",
+              expires_at: session.expires_at ? new Date(session.expires_at * 1000).toISOString() : null
+            }).then(({ error }) => {
+              if (error) console.error("Error saving GitHub token:", error);
+              else console.log("GitHub token saved for user:", session.user.id);
+            });
+          }, 0);
         }
       }
     );

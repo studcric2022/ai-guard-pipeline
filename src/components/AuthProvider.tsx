@@ -43,9 +43,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               access_token_hash: session.provider_token,
               token_scope: "repo workflow read:org read:user user:email security_events",
               expires_at: session.expires_at ? new Date(session.expires_at * 1000).toISOString() : null
+            }, {
+              onConflict: 'user_id'
             }).then(({ error }) => {
-              if (error) console.error("Error saving GitHub token:", error);
-              else console.log("GitHub token saved for user:", session.user.id);
+              if (error && error.code !== '23505') {
+                console.error("Error saving GitHub token:", error);
+              } else {
+                console.log("GitHub token saved for user:", session.user.id);
+              }
             });
           }, 0);
         }

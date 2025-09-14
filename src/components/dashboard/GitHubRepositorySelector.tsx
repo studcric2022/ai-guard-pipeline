@@ -35,28 +35,76 @@ const GitHubRepositorySelector = ({ onRepoSelect, selectedRepo }: GitHubReposito
   const [searchTerm, setSearchTerm] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const { user, signInWithGitHub } = useAuth();
+  const { user, session, signInWithGitHub } = useAuth();
   const { toast } = useToast();
 
   const fetchRepositories = async () => {
-    if (!user) return;
+    if (!user || !session?.provider_token) return;
     
     setIsLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke('github-api', {
-        body: { action: 'repositories' }
+      // Call GitHub API directly using the access token from session
+      const response = await fetch('https://api.github.com/user/repos?per_page=100&sort=updated', {
+        headers: {
+          'Authorization': `token ${session.provider_token}`,
+          'Accept': 'application/vnd.github.v3+json',
+          'User-Agent': 'AI-Detection-Pipeline'
+        }
       });
 
-      if (error) {
-        throw new Error(error.message);
+      if (!response.ok) {
+        throw new Error(`GitHub API error: ${response.status}`);
       }
 
-      setRepositories(data.repositories || []);
+      const repos = await response.json();
+      
+      // Check which repos have GitHub Actions
+      const reposWithActions = await Promise.all(
+        repos.map(async (repo: any) => {
+          try {
+            const actionsResponse = await fetch(`https://api.github.com/repos/${repo.full_name}/actions/workflows`, {
+              headers: {
+                'Authorization': `token ${session.provider_token}`,
+                'Accept': 'application/vnd.github.v3+json',
+                'User-Agent': 'AI-Detection-Pipeline'
+              }
+            });
+            
+            const workflows = actionsResponse.ok ? await actionsResponse.json() : { workflows: [] };
+            
+            return {
+              id: repo.id,
+              name: repo.name,
+              full_name: repo.full_name,
+              description: repo.description,
+              private: repo.private,
+              language: repo.language,
+              updated_at: repo.updated_at,
+              has_actions: workflows.workflows?.length > 0,
+              workflows: workflows.workflows || []
+            };
+          } catch (error) {
+            return {
+              id: repo.id,
+              name: repo.name,
+              full_name: repo.full_name,
+              description: repo.description,
+              private: repo.private,
+              language: repo.language,
+              updated_at: repo.updated_at,
+              has_actions: false,
+              workflows: []
+            };
+          }
+        })
+      );
+
+      setRepositories(reposWithActions);
       setIsAuthenticated(true);
       
       toast({
         title: "Repositories loaded",
-        description: `Found ${data.repositories?.length || 0} repositories`,
+        description: `Found ${reposWithActions.length} repositories`,
       });
     } catch (error) {
       console.error('Error fetching repositories:', error);
@@ -71,10 +119,10 @@ const GitHubRepositorySelector = ({ onRepoSelect, selectedRepo }: GitHubReposito
   };
 
   useEffect(() => {
-    if (user) {
+    if (user && session?.provider_token) {
       fetchRepositories();
     }
-  }, [user]);
+  }, [user, session?.provider_token]);
 
   const filteredRepos = repositories.filter(repo =>
     repo.name.toLowerCase().includes(searchTerm.toLowerCase()) ||

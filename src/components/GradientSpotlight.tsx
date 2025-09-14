@@ -15,7 +15,9 @@ interface GradientSpotlightProps {
   opacity?: number;
 }
 
-const SpotlightBase = styled(Box)<{
+const SpotlightBase = styled(Box, {
+  shouldForwardProp: (prop) => !['variant', 'size', 'animate', 'opacity'].includes(prop as string),
+})<{
   variant: 'primary' | 'secondary' | 'accent';
   size: 'small' | 'medium' | 'large';
   animate: boolean;

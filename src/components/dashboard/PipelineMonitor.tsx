@@ -16,6 +16,8 @@ import {
   Calendar
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
+import { githubApi } from '@/services/githubApi';
+import { anomalyDetection } from '@/services/anomalyDetection';
 
 interface WorkflowRun {
   id: number;
@@ -48,34 +50,35 @@ interface PipelineMonitorProps {
 const PipelineMonitor = ({ repository }: PipelineMonitorProps) => {
   const [workflowRuns, setWorkflowRuns] = useState<WorkflowRun[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const { toast } = useToast();
 
   const fetchWorkflowRuns = async () => {
-    if (!repository || !user) return;
+    if (!repository || !user || !session) return;
     
     setIsLoading(true);
     try {
-      const [owner, repo] = repository.full_name.split('/');
-      const response = await fetch(
-        `https://ltwclupwoyxsiloxzjwo.supabase.co/functions/v1/github-api?action=workflow-runs&owner=${owner}&repo=${repo}`,
-        {
-          headers: {
-            'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx0d2NsdXB3b3l4c2lsb3h6andvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ0MjA2MzksImV4cCI6MjA2OTk5NjYzOX0.0pplko1V8FG4ZIcm0i5mgoE51FBaGhqRwTGZjQEL8Ws`,
-          },
+      // Fetch workflow runs using GitHub API service
+      const runs = await githubApi.getWorkflowRuns(session, repository.full_name, 50);
+      setWorkflowRuns(runs);
+      
+      // Process runs for anomaly detection
+      const anomalyLogs = [];
+      for (const run of runs.slice(0, 10)) { // Process recent runs
+        const log = await anomalyDetection.processWorkflowRun(run, repository.full_name);
+        if (log) {
+          anomalyLogs.push(log);
         }
-      );
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch workflow runs');
       }
-
-      const data = await response.json();
-      setWorkflowRuns(data.workflow_runs || []);
+      
+      // Store anomaly logs in database
+      if (anomalyLogs.length > 0) {
+        await anomalyDetection.storeAnomalyLogs(anomalyLogs);
+      }
       
       toast({
         title: "Workflow runs updated",
-        description: `Found ${data.workflow_runs?.length || 0} recent runs`,
+        description: `Found ${runs.length} recent runs, processed ${anomalyLogs.length} potential anomalies`,
       });
     } catch (error) {
       console.error('Error fetching workflow runs:', error);

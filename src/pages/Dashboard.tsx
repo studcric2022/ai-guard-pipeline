@@ -3,8 +3,9 @@ import { useAuth } from '@/components/AuthProvider';
 import GitHubRepositorySelector from '@/components/dashboard/GitHubRepositorySelector';
 import PipelineMonitor from '@/components/dashboard/PipelineMonitor';
 import LogsMonitoring from '@/components/dashboard/LogsMonitoring';
-import AnomalyDetection from '@/components/dashboard/AnomalyDetection';
+import { AnomalyDashboard } from '@/components/dashboard/AnomalyDashboard';
 import AlertsPanel from '@/components/dashboard/AlertsPanel';
+import RepositoryMonitor from '@/components/dashboard/RepositoryMonitor';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { LogOut, Shield, Activity, AlertTriangle, Clock } from 'lucide-react';
@@ -166,7 +167,10 @@ const Dashboard = () => {
 
             {/* Bottom Row - Alerts Panel (Full Width) */}
             <div className="w-full">
-              <AlertsPanel />
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
+            <LogsMonitoring />
+            <div><AlertsPanel /></div>
+          </div>
             </div>
           </div>
         )}

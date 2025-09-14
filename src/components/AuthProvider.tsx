@@ -41,7 +41,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             supabase.from("user_github_tokens").upsert({
               user_id: session.user.id,
               access_token_hash: session.provider_token,
-              token_scope: "repo workflow read:org read:user user:email security_events",
+              token_scope: "repo workflow read:org read:user user:email security_events admin:repo_hook read:discussion read:packages admin:org",
               expires_at: session.expires_at ? new Date(session.expires_at * 1000).toISOString() : null
             }, {
               onConflict: 'user_id'
@@ -76,7 +76,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         provider: 'github',
         options: {
           redirectTo: `https://preview--ai-detection-pipeline.lovable.app/dashboard`,
-          scopes: 'repo workflow read:org read:user user:email security_events'
+          scopes: 'repo workflow read:org read:user user:email security_events admin:repo_hook read:discussion read:packages admin:org'
         }
       });
 
